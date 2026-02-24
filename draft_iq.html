@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NFL Trivia - Draft IQ</title>
+  <style>
+
+    :root{
+      --bg:#0b0f14;
+      --card:#121a24;
+      --card2:#0f1620;
+      --text:#e7eef7;
+      --muted:#a9b4c2;
+      --border:#2a3a4c;
+      --good:#5be37d;
+      --bad:#ff6b6b;
+      --accent:#66b3ff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:linear-gradient(180deg, #070a0f 0%, var(--bg) 100%);
+      color:var(--text);
+    }
+    .wrap{max-width:1100px;margin:24px auto;padding:0 16px 32px;}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
+    .title{display:flex;flex-direction:column;gap:4px;}
+    .title h1{margin:0;font-size:22px;letter-spacing:.2px;}
+    .title p{margin:0;color:var(--muted);font-size:13px;}
+    .topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+    select, button, input{
+      border:1px solid var(--border);
+      background:rgba(18,26,36,.9);
+      color:var(--text);
+      border-radius:10px;
+      padding:10px 12px;
+      font-size:14px;
+      outline:none;
+    }
+    button{cursor:pointer;transition:.12s transform ease, .12s opacity ease;}
+    button:active{ transform: translateY(1px); }
+    button.secondary{ background:rgba(15,22,32,.9); }
+    button.primary{
+      border-color:rgba(102,179,255,.55);
+      box-shadow: 0 0 0 2px rgba(102,179,255,.12) inset;
+    }
+    .grid{display:grid;grid-template-columns: 1.2fr .8fr;gap:16px;}
+    .card{
+      border:1px solid var(--border);
+      background:rgba(18,26,36,.88);
+      border-radius:16px;
+      padding:16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+    .card h2{margin:0 0 10px;font-size:16px;color:var(--muted);font-weight:600;letter-spacing:.2px;}
+    .prompt{
+      min-height:86px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:14px;
+      border-radius:14px;
+      background:rgba(15,22,32,.85);
+      border:1px dashed rgba(42,58,76,.7);
+      font-size:18px;
+      line-height:1.35;
+      white-space:pre-wrap;
+    }
+    .metaRow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
+    .stats{display:flex;gap:10px;flex-wrap:wrap;}
+    .pill{
+      border:1px solid var(--border);
+      background:rgba(15,22,32,.7);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:13px;
+      color:var(--muted);
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .pill b{ color:var(--text); font-weight:700; }
+    .controls{display:flex;gap:10px;margin-top:12px;}
+    .controls input{
+      flex:1;
+      padding:12px 12px;
+      border-radius:12px;
+      background:rgba(7,10,15,.35);
+    }
+    .feedback{margin-top:10px;min-height:24px;font-size:14px;color:var(--muted);}
+    .feedback .good{ color:var(--good); font-weight:700; }
+    .feedback .bad{ color:var(--bad); font-weight:700; }
+    .side{display:flex;flex-direction:column;gap:16px;}
+    .list{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding-right:6px;}
+    .logItem{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 12px;
+      background:rgba(15,22,32,.7);
+      font-size:13px;
+      color:var(--muted);
+    }
+    .logItem b{ color:var(--text); }
+    .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;}
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12px;
+      padding:2px 6px;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:rgba(0,0,0,.25);
+      color:var(--text);
+    }
+    @media (max-width: 920px){ .grid{ grid-template-columns:1fr; } }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>NFL Trivia Arcade</h1>
+        <p>📅 Draft IQ: guess the player from draft info (standard + hard formats).</p>
+      </div>
+
+      <div class="topbar">
+        <select id="gameSelect" aria-label="Select game">
+<option value="With Prompt_v2.html">🏈 Fantasy Draft Trivia</option>
+<option value="nfl_blitz.html">⚡ Blitz Mode (60s)</option>
+<option value="draft_iq.html" selected>📅 Draft IQ</option>
+</select>
+<select id="difficultySelect" aria-label="Select difficulty">
+<option value="mixed" selected>Difficulty: Mixed</option>
+<option value="easy">Difficulty: Easy</option>
+<option value="medium">Difficulty: Medium</option>
+<option value="hard">Difficulty: Hard</option>
+</select>
+<button id="startBtn" class="primary">Start</button>
+<button id="resetBtn" class="secondary">Reset</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2 id="modeTitle">📅 Draft IQ</h2>
+
+        <div id="promptBox" class="prompt">Press <span class="kbd">Start</span> to begin.</div>
+
+        <div class="metaRow">
+          <div class="stats">
+            <div class="pill">⭐ Score: <b id="score">0</b></div>
+            <div class="pill">🔥 Streak: <b id="streak">0</b></div>
+          </div>
+
+          <div class="stats">
+            <div class="pill">Mode: <b>Draft IQ</b></div>
+            <div class="pill">Diff: <b id="diffPill">Mixed</b></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <input id="answerInput" type="text" placeholder="Type player name… (Enter to submit)" autocomplete="off" disabled />
+          <button id="submitBtn" class="primary" disabled>Submit</button>
+          <button id="skipBtn" class="secondary" disabled>Skip</button>
+          <button id="hintBtn" class="secondary" disabled>Hint</button>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+        <div class="hint">
+          Draft IQ continues until you stop. Hint costs points.
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card">
+          <h2>Recent Results</h2>
+          <div id="log" class="list"></div>
+        </section>
+
+        <section class="card">
+          <h2>Scoring</h2>
+          <div class="logItem"><b>Correct:</b> +150</div>
+          <div class="logItem"><b>Hint:</b> -25</div>
+          <div class="logItem"><b>Wrong:</b> -50 (streak resets)</div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+<script>
+/* -----------------------------
+   DATA (expand this array)
+-------------------------------- */
+const DRAFT_IQ = [
+  {
+    id: 101, difficulty: "easy", format: "standard",
+    year: 2017, pick: 10, college: "Texas Tech", position: "QB",
+    answer_player: ["patrick mahomes","patrick lavon mahomes","mahomes"],
+    hint: "Drafted by an AFC West team."
+  },
+  {
+    id: 102, difficulty: "medium", format: "standard",
+    year: 2016, pick: 1, college: "California", position: "QB",
+    answer_player: ["jared goff","goff"],
+    hint: "Drafted by the Rams."
+  },
+  {
+    id: 103, difficulty: "hard", format: "hard",
+    year: 2000, pick: 199, college: null, position: null,
+    answer_player: ["tom brady","brady"],
+    hint: "Most famous 6th-rounder ever."
+  },
+];
+
+/* -----------------------------
+   STATE
+-------------------------------- */
+const els = {
+  gameSelect: document.getElementById("gameSelect"),
+  difficultySelect: document.getElementById("difficultySelect"),
+  startBtn: document.getElementById("startBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+  promptBox: document.getElementById("promptBox"),
+  score: document.getElementById("score"),
+  streak: document.getElementById("streak"),
+  diffPill: document.getElementById("diffPill"),
+  answerInput: document.getElementById("answerInput"),
+  submitBtn: document.getElementById("submitBtn"),
+  skipBtn: document.getElementById("skipBtn"),
+  hintBtn: document.getElementById("hintBtn"),
+  feedback: document.getElementById("feedback"),
+  log: document.getElementById("log"),
+};
+
+let state = {
+  difficulty: "mixed",
+  running: false,
+  score: 0,
+  streak: 0,
+  lastPromptAt: 0,
+  current: null,
+  askedIds: new Set(),
+};
+
+/* -----------------------------
+   UTILS
+-------------------------------- */
+function normalizeAnswer(str){
+  return (str || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[’']/g,"")
+    .replace(/[^a-z0-9\s]/g,"")
+    .replace(/\s+/g," ");
+}
+function pickRandom(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function filteredByDifficulty(list, difficulty){
+  if(difficulty === "mixed") return list;
+  return list.filter(x => x.difficulty === difficulty);
+}
+function setControlsEnabled(enabled){
+  els.answerInput.disabled = !enabled;
+  els.submitBtn.disabled = !enabled;
+  els.skipBtn.disabled = !enabled;
+  els.hintBtn.disabled = !enabled;
+  if(enabled) setTimeout(() => els.answerInput.focus(), 0);
+}
+function addLogItem(html){
+  const div = document.createElement("div");
+  div.className = "logItem";
+  div.innerHTML = html;
+  els.log.prepend(div);
+}
+function setFeedback(msg, type){
+  if(!msg){ els.feedback.textContent = ""; return; }
+  if(type === "good") els.feedback.innerHTML = `<span class="good">✅ ${msg}</span>`;
+  else if(type === "bad") els.feedback.innerHTML = `<span class="bad">❌ ${msg}</span>`;
+  else els.feedback.textContent = msg;
+}
+function escapeHtml(str){
+  return (str || "").replace(/[&<>"']/g, (m) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[m]);
+}
+
+/* -----------------------------
+   RENDER
+-------------------------------- */
+function renderHeader(){
+  const diffName = state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1);
+  els.diffPill.textContent = diffName;
+  els.score.textContent = state.score;
+  els.streak.textContent = state.streak;
+}
+function renderPrompt(){
+  if(!state.current){
+    els.promptBox.innerHTML = 'Press <span class="kbd">Start</span> to begin.';
+    return;
+  }
+  const q = state.current;
+  let lines = [];
+  lines.push(`YEAR: ${q.year}`);
+  lines.push(`PICK: #${q.pick}`);
+  if(q.format === "standard"){
+    lines.push(`COLLEGE: ${q.college}`);
+    lines.push(`POSITION: ${q.position}`);
+  } else {
+    lines.push("(Hard format: no college/position)");
+  }
+  els.promptBox.textContent = lines.join(" • ");
+}
+
+/* -----------------------------
+   GAME FLOW
+-------------------------------- */
+function resetGame(){
+  state.running = false;
+  state.score = 0;
+  state.streak = 0;
+  state.current = null;
+  state.askedIds = new Set();
+  setControlsEnabled(false);
+  setFeedback("");
+  renderHeader();
+  renderPrompt();
+  els.answerInput.value = "";
+  els.log.innerHTML = "";
+}
+function nextQuestion(){
+  if(!state.running) return;
+  let pool = filteredByDifficulty(DRAFT_IQ, state.difficulty);
+  let candidates = pool.filter(q => !state.askedIds.has(q.id));
+  if(candidates.length === 0){ candidates = pool.slice(); state.askedIds = new Set(); }
+  state.current = pickRandom(candidates);
+  state.askedIds.add(state.current.id);
+  state.lastPromptAt = Date.now();
+  els.answerInput.value = "";
+  setFeedback("");
+  renderPrompt();
+  renderHeader();
+}
+function startGame(){
+  state.running = true;
+  nextQuestion();
+  setControlsEnabled(true);
+  renderHeader();
+}
+function handleHint(){
+  if(!state.current || !state.running) return;
+  state.score = Math.max(0, state.score - 25);
+  setFeedback(`Hint: ${state.current.hint}`, "");
+  addLogItem(`<b>Hint (-25)</b> • ${escapeHtml(state.current.hint)}`);
+  renderHeader();
+}
+function handleSkip(){
+  if(!state.current || !state.running) return;
+  const ans = (state.current.answer_player && state.current.answer_player[0]) ? state.current.answer_player[0] : "Unknown";
+  state.streak = 0;
+  addLogItem(`<b>Skipped</b> • Answer: <b>${escapeHtml(ans)}</b>`);
+  renderHeader();
+  nextQuestion();
+}
+function handleSubmit(){
+  if(!state.current || !state.running) return;
+  const raw = els.answerInput.value;
+  const user = normalizeAnswer(raw);
+  if(!user){ setFeedback("Type an answer first.", ""); return; }
+  const accepted = (state.current.answer_player || []).map(normalizeAnswer);
+  const ok = accepted.includes(user);
+
+  if(ok){
+    state.score += 150;
+    state.streak += 1;
+    setFeedback("Correct! +150", "good");
+    addLogItem(`<b>✅ Correct</b> • +150 • Answer: <b>${escapeHtml(raw)}</b> • YEAR ${state.current.year} PICK #${state.current.pick}`);
+  } else {
+    state.score = Math.max(0, state.score - 50);
+    state.streak = 0;
+    const reveal = state.current.answer_player?.[0] || "Unknown";
+    setFeedback(`Wrong. -50. Answer: ${reveal}`, "bad");
+    addLogItem(`<b>❌ Wrong</b> • -50 • Answer: <b>${escapeHtml(reveal)}</b> • You: <b>${escapeHtml(raw)}</b>`);
+  }
+  renderHeader();
+  setTimeout(nextQuestion, 650);
+}
+
+/* -----------------------------
+   EVENTS
+-------------------------------- */
+els.gameSelect.addEventListener("change", () => window.location.href = els.gameSelect.value);
+els.difficultySelect.addEventListener("change", () => {
+  state.difficulty = els.difficultySelect.value;
+  renderHeader();
+});
+els.startBtn.addEventListener("click", () => {
+  if(state.running) return;
+  state.difficulty = els.difficultySelect.value;
+  resetGame();
+  state.difficulty = els.difficultySelect.value;
+  renderHeader();
+  startGame();
+});
+els.resetBtn.addEventListener("click", resetGame);
+els.submitBtn.addEventListener("click", handleSubmit);
+els.skipBtn.addEventListener("click", handleSkip);
+els.hintBtn.addEventListener("click", handleHint);
+els.answerInput.addEventListener("keydown", (e) => { if(e.key === "Enter") handleSubmit(); });
+
+// initial
+resetGame();
+state.difficulty = "mixed";
+renderHeader();
+renderPrompt();
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NFL Trivia Arcade</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#080c14;
+      --surface:#0e1520;
+      --surface2:#151e2e;
+      --border:#1e2d42;
+      --accent:#00d4ff;
+      --accent2:#ff4d6d;
+      --text:#e2eaf6;
+      --muted:#4a6080;
+      --good:#5be37d;
+    }
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      min-height:100vh;
+      padding:34px 18px;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,212,255,0.10) 0%, transparent 60%),
+        repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(30,45,66,0.25) 40px, rgba(30,45,66,0.25) 41px),
+        repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(30,45,66,0.25) 40px, rgba(30,45,66,0.25) 41px);
+    }
+    .wrap{max-width:1100px;margin:0 auto}
+    header{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:26px}
+    h1{
+      font-family:"Bebas Neue",sans-serif;
+      font-size:clamp(2.2rem, 5vw, 3.6rem);
+      letter-spacing:.06em;
+      text-align:center;
+      background:linear-gradient(90deg,var(--accent),#fff 50%,var(--accent2));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .subtitle{
+      text-align:center;
+      color:var(--muted);
+      font-size:13px;
+      letter-spacing:.15em;
+      text-transform:uppercase;
+      font-family:"DM Mono",monospace;
+      max-width:860px;
+      line-height:1.5;
+    }
+
+    .hero{
+      margin:18px auto 28px;
+      max-width:900px;
+      border:1px solid var(--border);
+      background:linear-gradient(135deg, rgba(0,212,255,0.07), rgba(255,77,109,0.03));
+      border-radius:16px;
+      padding:16px 16px;
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow:0 14px 36px rgba(0,0,0,.35);
+      flex-wrap:wrap;
+    }
+    .hero-left{display:flex;flex-direction:column;gap:6px}
+    .hero-title{
+      font-family:"DM Mono",monospace;
+      color:var(--text);
+      font-size:14px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    .hero-desc{color:var(--muted);font-size:13px;max-width:560px;line-height:1.5}
+    .hero-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{
+      border:1px solid var(--border);
+      background:var(--surface);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:13px;
+      font-family:"DM Mono",monospace;
+      transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn:hover{
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px rgba(0,212,255,0.12);
+      transform:translateY(-1px);
+    }
+    .btn.primary{
+      border-color:rgba(0,212,255,.55);
+      box-shadow:0 0 0 2px rgba(0,212,255,0.10) inset;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:14px;
+      margin-top:10px;
+    }
+    .card{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:16px;
+      box-shadow:0 12px 30px rgba(0,0,0,.25);
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      min-height:190px;
+    }
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(135deg, rgba(0,212,255,0.05), transparent 50%, rgba(255,77,109,0.03));
+      pointer-events:none;
+    }
+    .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .card h2{
+      font-family:"Bebas Neue",sans-serif;
+      font-size:1.55rem;
+      letter-spacing:.06em;
+      margin:0;
+      color:var(--text);
+    }
+    .tagrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .tag{
+      font-family:"DM Mono",monospace;
+      font-size:11px;
+      color:var(--muted);
+      border:1px solid var(--border);
+      background:rgba(21,30,46,.65);
+      padding:4px 8px;
+      border-radius:999px;
+      white-space:nowrap;
+    }
+    .tag.good{color:var(--good);border-color:rgba(91,227,125,.35)}
+    .tag.hard{color:#ffd700;border-color:rgba(255,215,0,.25)}
+    .desc{color:var(--muted);font-size:13px;line-height:1.55;position:relative;z-index:1}
+    .spacer{flex:1}
+    .card-actions{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+    .btn.small{padding:9px 10px;border-radius:12px;font-size:12px}
+    .btn.small.primary{padding:9px 12px}
+
+    .footer{
+      margin-top:22px;
+      color:var(--muted);
+      font-size:12px;
+      text-align:center;
+      font-family:"DM Mono",monospace;
+      letter-spacing:.05em;
+    }
+
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr; }
+      .card{min-height:auto}
+      .hero{padding:14px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🏈 NFL Trivia Arcade</h1>
+      <p class="subtitle">Pick a game mode. Casual-friendly options + hardcore challenges.</p>
+    </header>
+
+    <section class="hero" aria-label="Quick start">
+      <div class="hero-left">
+        <div class="hero-title">Quick Start</div>
+        <div class="hero-desc">
+          Choose a mode below — or jump straight into the fastest one.
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn primary" href="nfl_blitz.html">⚡ Play Blitz (60s)</a>
+        <a class="btn" href="With Prompt_v2.html">🏈 Play Draft Trivia</a>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Game selection">
+      <!-- Fantasy Draft Trivia -->
+      <article class="card">
+        <div class="card-top">
+          <h2>Fantasy Draft Trivia</h2>
+          <div class="tagrow">
+            <span class="tag good">Casual</span>
+            <span class="tag hard">Hardcore</span>
+            <span class="tag">PPR</span>
+            <span class="tag">2000–2024</span>
+          </div>
+        </div>
+        <p class="desc">
+          Draft a lineup by position and points. Roll prompts by position and build the best team.
+          Great for groups and “live draft” style play.
+        </p>
+        <div class="spacer"></div>
+        <div class="card-actions">
+          <a class="btn small primary" href="With Prompt_v2.html">Play</a>
+        </div>
+      </article>
+
+      <!-- Blitz Mode -->
+      <article class="card">
+        <div class="card-top">
+          <h2>Blitz Mode (60s)</h2>
+          <div class="tagrow">
+            <span class="tag good">Casual</span>
+            <span class="tag">Fast</span>
+            <span class="tag">Streaks</span>
+          </div>
+        </div>
+        <p class="desc">
+          Rapid-fire prompts for 60 seconds. Instant feedback, streak bonuses, and speed points.
+          Perfect for quick sessions and leaderboards.
+        </p>
+        <div class="spacer"></div>
+        <div class="card-actions">
+          <a class="btn small primary" href="nfl_blitz.html">Play</a>
+        </div>
+      </article>
+
+      <!-- Draft IQ -->
+      <article class="card">
+        <div class="card-top">
+          <h2>Draft IQ</h2>
+          <div class="tagrow">
+            <span class="tag hard">Hardcore</span>
+            <span class="tag">Draft</span>
+            <span class="tag">Hints</span>
+          </div>
+        </div>
+        <p class="desc">
+          Guess the player from their draft info. Standard format includes college/position; hard format hides them.
+          Great for serious NFL fans.
+        </p>
+        <div class="spacer"></div>
+        <div class="card-actions">
+          <a class="btn small primary" href="draft_iq.html">Play</a>
+        </div>
+      </article>
+    </section>
+
+    <div class="footer">
+      Tip: Don't play too much you might start to know ball.
+    </div>
+  </div>
+</body>
+</html>
